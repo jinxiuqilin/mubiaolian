@@ -1793,7 +1793,7 @@ const NODES = {
 
   'law-op': { title: '运算律与简便计算', stage: 'primary', cat: 'num', diff: 2.9, hot: false,
     fact: '加法交换律结合律、乘法交换律结合律与分配律，简算技巧背后是代数思维的启蒙。',
-    prev: ['mix-op'], next: ['multi-mul-div'],
+    prev: ['mix-op'], next: ['multi-mul-div', 'equation-prep'],
     lecture: [ {name:'运算律与简便计算', src:'国家中小学智慧教育平台', url: PORTALS.smartedu_pri.url, needCheck:false} ],
     practice: [ {name:'运算律练习', src:'官方免费平台·练习持续补充中', url: PORTALS.smartedu_pri.url, needCheck:false} ] },
 
@@ -1847,7 +1847,7 @@ const NODES = {
 
   'equation-prep': { title: '用字母表示数与简易方程', stage: 'primary', cat: 'num', diff: 3.7, hot: false,
     fact: '用字母表示数与运算律、含字母的式子与简易方程，从算术思维过渡到代数思维。',
-    prev: ['mix-op'], next: ['eq1'],
+    prev: ['mix-op', 'law-op'], next: ['eq1'],
     lecture: [ {name:'用字母表示数', src:'国家中小学智慧教育平台', url: PORTALS.smartedu_pri.url, needCheck:false} ],
     practice: [ {name:'简易方程练习', src:'官方免费平台·练习持续补充中', url: PORTALS.smartedu_pri.url, needCheck:false} ] },
 
@@ -1994,7 +1994,7 @@ const NODES = {
 
   'eq1': { title: '一元一次方程', stage: 'junior', cat: 'algebra', diff: 4.5, hot: true,
     fact: '等式性质与解一元一次方程，是解决实际应用题的核心工具。',
-    prev: ['integer', 'equation-prep'], next: ['eq2', 'ineq', 'sys-eq', 'func-concept'],
+    prev: ['integer', 'equation-prep'], next: ['eq2', 'ineq', 'sys-eq', 'func-concept', 'frac-eq'],
     lecture: [ {name:'一元一次方程精讲', src:'国家中小学智慧教育平台', url: PORTALS.smartedu_jun.url, needCheck:false} ],
     practice: [ {name:'一元一次方程真题', src:'官方免费平台·真题持续补充中', url: PORTALS.smartedu_jun.url, needCheck:false} ] },
 
@@ -2006,7 +2006,7 @@ const NODES = {
 
   'frac-eq': { title: '分式方程', stage: 'junior', cat: 'algebra', diff: 4.6, hot: false,
     fact: '解分式方程与增根检验，是整式乘除与函数应用的衔接。',
-    prev: ['fraction-expr'], next: [],
+    prev: ['fraction-expr', 'eq1'], next: [],
     lecture: [ {name:'分式方程精讲', src:'国家中小学智慧教育平台', url: PORTALS.smartedu_jun.url, needCheck:false} ],
     practice: [ {name:'分式方程真题', src:'官方免费平台·真题持续补充中', url: PORTALS.smartedu_jun.url, needCheck:false} ] },
 
@@ -2122,7 +2122,7 @@ const NODES = {
 
   'trig-jr': { title: '锐角三角函数', stage: 'junior', cat: 'geometry', diff: 5.4, hot: true,
     fact: 'sin cos tan 的定义、特殊角数值与解直角三角形，测量问题的中考大题来源。',
-    prev: ['pytha', 'similar'], next: ['trig'],
+    prev: ['pytha', 'similar'], next: ['trig', 'trig-def'],
     lecture: [ {name:'锐角三角函数', src:'国家中小学智慧教育平台', url: PORTALS.smartedu_jun.url, needCheck:false} ],
     practice: [ {name:'解直角三角形真题', src:'官方免费平台·真题持续补充中', url: PORTALS.smartedu_jun.url, needCheck:false} ] },
 
@@ -2160,7 +2160,7 @@ const NODES = {
 
   'trig-def': { title: '任意角与三角函数定义', stage: 'senior', cat: 'func', diff: 5.5, hot: false,
     fact: '任意角与弧度制、单位圆定义三角函数、同角关系与诱导公式，三角的地基。',
-    prev: ['circle', 'fun-prop'], next: ['trig'],
+    prev: ['circle', 'fun-prop', 'trig-jr'], next: ['trig'],
     lecture: [ {name:'任意角与三角函数定义', src:'国家中小学智慧教育平台', url: PORTALS.smartedu_sen.url, needCheck:false} ],
     practice: [ {name:'三角函数定义真题', src:'官方免费平台·真题持续补充中', url: PORTALS.smartedu_sen.url, needCheck:false} ] },
 
