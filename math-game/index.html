@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>口算闯关 · 目标链数学游戏</title>
+<meta name="description" content="小学口算闯关小游戏：从十以内加减到混合运算共 10 关，限时挑战、连击加分、星级结算。纯静态免注册，手机电脑都能玩。" />
+<meta name="theme-color" content="#2f6b57" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%2318211c'/><path d='M5.5 18.5h13.5M5.5 18.5V5' stroke='%23f6f7f4' stroke-width='1.5' stroke-linecap='round'/><path d='M8 7.5q4 11 8.5 0' fill='none' stroke='%23f6f7f4' stroke-width='1.5' stroke-linecap='round'/></svg>" />
+<style>
+  :root {
+    --bg: #f4f6f2;
+    --surface: #ffffff;
+    --ink: #17211b;
+    --ink-soft: #47554c;
+    --ink-faint: #828d86;
+    --line: #e2e7e1;
+    --accent: #2f6b57;
+    --accent-deep: #244f41;
+    --accent-soft: #e5f0ea;
+    --gold: #e8a13a;
+    --danger: #c0392b;
+    --danger-soft: #fdecea;
+    --radius: 16px;
+    --shadow: 0 1px 2px rgba(24,33,28,.04), 0 8px 24px -12px rgba(24,33,28,.12);
+    --shadow-lg: 0 2px 6px rgba(24,33,28,.06), 0 24px 56px -18px rgba(24,33,28,.22);
+    --font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: var(--font); color: var(--ink); background: var(--bg);
+    background-image:
+      radial-gradient(1100px 500px at 85% -80px, rgba(47,107,87,.10), transparent 62%),
+      radial-gradient(900px 460px at -10% 90px, rgba(232,161,58,.07), transparent 60%);
+    background-attachment: fixed;
+    line-height: 1.6; font-size: 15px; -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  .wrap { width: min(720px, 100% - 32px); margin-inline: auto; }
+
+  /* ---------- Header ---------- */
+  header { border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(12px); }
+  .hd { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+  .hd a { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-soft); text-decoration: none; font-size: .88rem; font-weight: 600; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); transition: all .15s ease; }
+  .hd a:hover { color: var(--accent); border-color: var(--accent); }
+  .hd .brand { font-weight: 800; color: var(--ink); text-decoration: none; font-size: .95rem; }
+  .hd .brand span { color: var(--accent); }
+
+  /* ---------- 通用屏 ---------- */
+  .screen { display: none; padding: 26px 0 40px; animation: fadeIn .3s ease; }
+  .screen.on { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  h1.title { font-size: clamp(1.5rem, 4vw, 2.1rem); font-weight: 800; letter-spacing: -.01em; margin-bottom: 6px; }
+  h1.title .accent { background: linear-gradient(120deg, var(--accent) 20%, #4ea283 90%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .sub { color: var(--ink-soft); font-size: .92rem; margin-bottom: 22px; }
+
+  /* ---------- 关卡选择 ---------- */
+  .level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 12px; }
+  .lv {
+    position: relative; border: 1.5px solid var(--line); border-radius: var(--radius);
+    background: var(--surface); box-shadow: var(--shadow); padding: 14px 12px 12px;
+    text-align: left; cursor: pointer; font-family: inherit; color: var(--ink);
+    transition: transform .16s cubic-bezier(.34,1.56,.64,1), box-shadow .16s ease, border-color .16s ease;
+  }
+  .lv:hover:not(:disabled) { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: var(--accent); }
+  .lv:disabled { cursor: not-allowed; opacity: .55; background: color-mix(in srgb, var(--bg) 70%, #fff); }
+  .lv .lv-no { font-size: .68rem; font-weight: 800; letter-spacing: .12em; color: var(--ink-faint); }
+  .lv .lv-name { font-weight: 800; font-size: .95rem; margin: 2px 0 1px; }
+  .lv .lv-desc { font-size: .72rem; color: var(--ink-soft); opacity: .8; }
+  .lv .lv-time { font-size: .68rem; color: var(--ink-faint); margin-top: 6px; }
+  .lv .stars { position: absolute; top: 10px; right: 10px; font-size: .74rem; letter-spacing: 1px; }
+  .lv .stars .off { opacity: .18; filter: grayscale(1); }
+  .lv .lock-badge { position: absolute; top: 8px; right: 10px; font-size: .85rem; opacity: .55; }
+  .lv.next { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(47,107,87,.12), var(--shadow); }
+  .total-stars { display: flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--ink-soft); margin-bottom: 14px; }
+  .total-stars b { color: var(--gold); font-size: 1.05rem; }
+
+  /* ---------- 游戏屏 ---------- */
+  .game-top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .g-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: .84rem; font-weight: 700; box-shadow: 0 1px 2px rgba(24,33,28,.04); }
+  .g-chip.num { font-variant-numeric: tabular-nums; }
+  .combo-chip { background: linear-gradient(135deg, #fff3e0, #ffe0b2); border-color: #f5c67a; color: #a3681a; display: none; }
+  .combo-chip.on { display: inline-flex; animation: pop .25s ease; }
+  @keyframes pop { 0% { transform: scale(.7); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+  .quit-btn { margin-left: auto; }
+  .quit-btn button { border: 1px solid var(--line); background: var(--surface); color: var(--ink-faint); border-radius: 10px; padding: 6px 12px; font-size: .8rem; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .quit-btn button:hover { color: var(--danger); border-color: var(--danger); }
+
+  .time-track { height: 12px; background: var(--accent-soft); border-radius: 999px; overflow: hidden; box-shadow: inset 0 1px 2px rgba(24,33,28,.08); margin-bottom: 8px; }
+  .time-fill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--accent), #4ea283); border-radius: 999px; transition: width .12s linear; }
+  .time-fill.warn { background: linear-gradient(90deg, #e8a13a, #e8734a); }
+  .time-fill.crit { background: linear-gradient(90deg, #e8734a, var(--danger)); animation: blink .5s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .55; } }
+  .time-text { text-align: right; font-size: .74rem; color: var(--ink-faint); font-variant-numeric: tabular-nums; margin-bottom: 18px; }
+
+  .q-card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 22px; box-shadow: var(--shadow-lg); padding: 34px 20px 28px; text-align: center; position: relative; overflow: hidden; }
+  .q-label { font-size: .78rem; font-weight: 700; letter-spacing: .14em; color: var(--ink-faint); margin-bottom: 10px; }
+  .q-text { font-size: clamp(2rem, 7vw, 3.1rem); font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: .02em; line-height: 1.15; transition: color .15s ease, transform .15s ease; }
+  .q-text.ok { color: var(--accent); transform: scale(1.04); }
+  .q-text.bad { color: var(--danger); transform: scale(1.02); }
+  .q-answer { font-size: 1rem; color: var(--ink-soft); height: 1.6em; margin-top: 10px; opacity: 0; transition: opacity .18s ease; }
+  .q-answer.show { opacity: 1; }
+  .q-answer b { color: var(--accent); font-size: 1.15em; }
+  .q-answer.err b { color: var(--danger); }
+
+  .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
+  .opt {
+    border: 1.5px solid var(--line); border-radius: 16px; background: var(--surface);
+    padding: 18px 10px; font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums;
+    cursor: pointer; font-family: inherit; color: var(--ink); box-shadow: var(--shadow);
+    transition: transform .13s ease, box-shadow .13s ease, border-color .13s ease, background .13s ease;
+  }
+  .opt:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 8px 18px -8px rgba(47,107,87,.4); }
+  .opt:active:not(:disabled) { transform: scale(.97); }
+  .opt:disabled { cursor: default; }
+  .opt.right { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-deep); }
+  .opt.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); opacity: .85; }
+  .opt.dim { opacity: .45; }
+
+  .float-score {
+    position: fixed; pointer-events: none; font-weight: 800; font-size: 1.3rem; color: var(--accent);
+    z-index: 50; animation: floatUp .9s ease forwards; text-shadow: 0 2px 8px rgba(47,107,87,.25);
+  }
+  .float-score.big { color: var(--gold); font-size: 1.6rem; }
+  @keyframes floatUp { 0% { opacity: 0; transform: translateY(6px) scale(.8); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-56px) scale(1.1); } }
+
+  /* ---------- 结算屏 ---------- */
+  .result-card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 22px; box-shadow: var(--shadow-lg); padding: 36px 24px 30px; text-align: center; }
+  .res-stars { font-size: 3rem; letter-spacing: 6px; margin-bottom: 6px; min-height: 1.2em; }
+  .res-stars .star { display: inline-block; opacity: .18; filter: grayscale(1); transform: scale(.6); transition: all .35s cubic-bezier(.34,1.56,.64,1); }
+  .res-stars .star.lit { opacity: 1; filter: none; transform: scale(1); }
+  .res-stars .star.pop { animation: starPop .45s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes starPop { 0% { transform: scale(.4) rotate(-20deg); } 60% { transform: scale(1.25) rotate(8deg); } 100% { transform: scale(1); } }
+  .res-title { font-size: 1.4rem; font-weight: 800; margin-bottom: 4px; }
+  .res-desc { color: var(--ink-soft); font-size: .9rem; margin-bottom: 20px; }
+  .res-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 24px; }
+  .res-stat { background: var(--accent-soft); border-radius: 14px; padding: 12px 6px; }
+  .res-stat b { display: block; font-size: 1.3rem; font-variant-numeric: tabular-nums; color: var(--accent-deep); }
+  .res-stat span { font-size: .72rem; color: var(--ink-soft); }
+  .btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn { border: none; border-radius: 14px; padding: 13px 26px; font-size: .95rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: transform .15s ease, box-shadow .15s ease; }
+  .btn.primary { color: #fff; background: linear-gradient(135deg, var(--accent), #3d8a70); box-shadow: 0 8px 18px -8px rgba(47,107,87,.6); }
+  .btn.primary:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -10px rgba(47,107,87,.7); }
+  .btn.ghost { background: var(--surface); color: var(--ink-soft); border: 1px solid var(--line); }
+  .btn.ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ---------- 音效开关 ---------- */
+  .sound-toggle { position: fixed; right: 16px; bottom: 16px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow-lg); cursor: pointer; font-size: 1.15rem; display: grid; place-items: center; z-index: 40; transition: transform .15s ease; }
+  .sound-toggle:hover { transform: scale(1.08); }
+
+  footer { text-align: center; color: var(--ink-faint); font-size: .74rem; padding: 8px 0 30px; }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 480px) {
+    .level-grid { grid-template-columns: 1fr 1fr; }
+    .opt-grid { gap: 10px; }
+    .opt { padding: 16px 8px; }
+    .q-card { padding: 26px 14px 22px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap hd">
+    <a href="/mubiaolian-math.html">← 返回知识图谱</a>
+    <a class="brand" href="/">目标链<span>.com</span></a>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ========== 主页：关卡选择 ========== -->
+  <section class="screen on" id="scrHome">
+    <h1 class="title">口算<span class="accent">闯关</span></h1>
+    <p class="sub">从十以内加减一路打到混合运算，共 10 关。每关 10 题，限时作答：答对越多星星越多，集齐 1 颗星即可解锁下一关。通关记录存在你自己的浏览器里。</p>
+    <div class="total-stars" id="totalStars"></div>
+    <div class="level-grid" id="levelGrid"></div>
+  </section>
+
+  <!-- ========== 游戏屏 ========== -->
+  <section class="screen" id="scrGame">
+    <div class="game-top">
+      <span class="g-chip" id="gLevel">第 1 关</span>
+      <span class="g-chip num" id="gScore">0 分</span>
+      <span class="g-chip combo-chip" id="gCombo">连击 ×2</span>
+      <span class="quit-btn"><button id="quitBtn">退出</button></span>
+    </div>
+    <div class="time-track"><div class="time-fill" id="timeFill"></div></div>
+    <div class="time-text" id="timeText">60.0 秒</div>
+    <div class="q-card">
+      <div class="q-label" id="qLabel">第 1 / 10 题</div>
+      <div class="q-text" id="qText">3 + 5 = ?</div>
+      <div class="q-answer" id="qAnswer"></div>
+    </div>
+    <div class="opt-grid" id="optGrid"></div>
+  </section>
+
+  <!-- ========== 结算屏 ========== -->
+  <section class="screen" id="scrResult">
+    <div class="result-card">
+      <div class="res-stars" id="resStars"></div>
+      <div class="res-title" id="resTitle"></div>
+      <div class="res-desc" id="resDesc"></div>
+      <div class="res-stats">
+        <div class="res-stat"><b id="resScore">0</b><span>得分</span></div>
+        <div class="res-stat"><b id="resCorrect">0/10</b><span>答对</span></div>
+        <div class="res-stat"><b id="resCombo">0</b><span>最高连击</span></div>
+      </div>
+      <div class="btn-row" id="resBtns"></div>
+    </div>
+  </section>
+
+</div>
+
+<button class="sound-toggle" id="soundBtn" title="音效开关">🔊</button>
+
+<footer>
+  目标链 · 口算闯关 — 每天几分钟，口算不丢分 ｜ <a href="/mubiaolian-math.html">数学知识图谱</a> · <a href="/mathviz/">题型拆解实验室</a>
+</footer>
+
+<script>
+/* ================== 关卡定义 ================== */
+/* 每关：name 名称 / desc 说明 / time 限时秒 / gen 出题器（返回 {text, answer}） */
+const LEVELS = [
+  { name: '十以内加减', desc: '10 以内的加减法', time: 60, icon: '🌱',
+    gen() { const a = ri(1, 9), b = ri(1, 9);
+      if (coin()) { return { text: `${a} + ${b}`, answer: a + b }; }
+      const hi = Math.max(a, b), lo = Math.min(a, b);
+      return { text: `${hi} − ${lo}`, answer: hi - lo }; } },
+  { name: '二十以内加减', desc: '进位加 · 退位减', time: 60, icon: '🌿',
+    gen() { const a = ri(5, 18), b = ri(2, 9);
+      if (coin()) return { text: `${a} + ${b}`, answer: a + b };
+      const hi = Math.max(a, b), lo = Math.min(a, b);
+      return { text: `${hi} − ${lo}`, answer: hi - lo }; } },
+  { name: '表内乘法', desc: '九九乘法口诀', time: 60, icon: '✖️',
+    gen() { const a = ri(2, 9), b = ri(2, 9);
+      return { text: `${a} × ${b}`, answer: a * b }; } },
+  { name: '表内除法', desc: '用口诀做除法', time: 60, icon: '➗',
+    gen() { const q = ri(2, 9), b = ri(2, 9);
+      return { text: `${q * b} ÷ ${b}`, answer: q }; } },
+  { name: '两位数加减', desc: '两位数 ± 两位数', time: 75, icon: '🧮',
+    gen() { const a = ri(11, 89), b = ri(11, 89);
+      if (coin()) return { text: `${a} + ${b}`, answer: a + b };
+      const hi = Math.max(a, b), lo = Math.min(a, b);
+      return { text: `${hi} − ${lo}`, answer: hi - lo }; } },
+  { name: '两位数乘一位数', desc: '两位数 × 一位数', time: 80, icon: '🚀',
+    gen() { const a = ri(12, 49), b = ri(3, 9);
+      return { text: `${a} × ${b}`, answer: a * b }; } },
+  { name: '两位数除一位数', desc: '整除的两位数除法', time: 80, icon: '⛏️',
+    gen() { const b = ri(2, 9), q = ri(4, 19);
+      return { text: `${b * q} ÷ ${b}`, answer: q }; } },
+  { name: '混合两步运算', desc: '先乘除 · 后加减', time: 90, icon: '🧩',
+    gen() { const a = ri(2, 9), b = ri(2, 9), c = ri(10, 50);
+      const d = a * b; if (!coin() && c > d) return { text: `${c} − ${a} × ${b}`, answer: c - d };
+      return { text: `${c} + ${a} × ${b}`, answer: c + d }; } },
+  { name: '小数加减', desc: '一位小数的加减', time: 90, icon: '💧',
+    gen() { const a = ri(2, 30) / 1 + ri(1, 9) / 10, b = ri(1, 15) / 1 + ri(1, 9) / 10;
+      if (coin()) return { text: `${fmt1(a)} + ${fmt1(b)}`, answer: Math.round((a + b) * 10) / 10 };
+      const hi = Math.max(a, b), lo = Math.min(a, b);
+      return { text: `${fmt1(hi)} − ${fmt1(lo)}`, answer: Math.round((hi - lo) * 10) / 10 }; } },
+  { name: '终极挑战', desc: '三数混合运算', time: 100, icon: '👑',
+    gen() { const a = ri(2, 9), b = ri(2, 9), c = ri(2, 6), d = ri(2, 9);
+      const style = ri(0, 2);
+      if (style === 0) return { text: `${a} × ${b} + ${c} × ${d}`, answer: a * b + c * d };
+      if (style === 1) { const addend = ri(1, 9); const hi = Math.max(a * b, c * d), lo = Math.min(a * b, c * d); return { text: `${hi} − ${lo} + ${addend}`, answer: hi - lo + addend }; }
+      return { text: `(${a} + ${b}) × ${c}`, answer: (a + b) * c }; } },
+];
+
+/* ================== 工具 ================== */
+function ri(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function coin() { return Math.random() < 0.5; }
+function fmt1(n) { return n.toFixed(1); }
+
+/* 生成 3 个干扰项（接近正确答案、互不相同、非负） */
+function makeOptions(answer) {
+  const opts = new Set([answer]);
+  const deltas = [1, -1, 2, -2, 10, -10, 9, -9, 11, 20];
+  shuffle(deltas);
+  for (const d of deltas) {
+    if (opts.size >= 4) break;
+    const v = Math.round((answer + d) * 10) / 10;
+    if (v >= 0 && v !== answer) opts.add(v);
+  }
+  while (opts.size < 4) { const v = answer + ri(3, 30); if (v !== answer) opts.add(v); }
+  return shuffle([...opts]);
+}
+function shuffle(arr) { for (let i = arr.length - 1; i > 0; i--) { const j = ri(0, i); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+function showNum(n) { return Number.isInteger(n) ? n : n.toFixed(1); }
+
+/* ================== 存档 ================== */
+const SAVE_KEY = 'mbl_math_game_stars_v1';
+function loadStars() { try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch (e) { return {}; } }
+function saveStar(levelIdx, stars) {
+  const s = loadStars();
+  if ((s[levelIdx] || 0) < stars) s[levelIdx] = stars;
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch (e) {}
+}
+
+/* ================== 音效（Web Audio，零外部文件） ================== */
+let soundOn = localStorage.getItem('mbl_math_game_sound') !== '0';
+let audioCtx = null;
+function beep(freq, dur, type, when, gain) {
+  if (!soundOn) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = audioCtx.currentTime + (when || 0);
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(gain || 0.16, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(audioCtx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  } catch (e) {}
+}
+const sfx = {
+  correct(combo) { const base = 620 + Math.min(combo, 8) * 30; beep(base, .1); beep(base * 1.5, .14, 'sine', .08); },
+  wrong() { beep(180, .2, 'square', 0, .08); },
+  pass() { [523, 659, 784, 1047].forEach((f, i) => beep(f, .18, 'triangle', i * .12)); },
+  fail() { beep(330, .3, 'sawtooth', 0, .07); beep(220, .4, 'sawtooth', .18, .07); },
+  tick() { beep(880, .05, 'square', 0, .05); },
+};
+
+/* ================== 界面切换 ================== */
+const $ = id => document.getElementById(id);
+function show(name) {
+  document.querySelectorAll('.screen').forEach(el => el.classList.remove('on'));
+  $('scr' + name).classList.add('on');
+  window.scrollTo({ top: 0 });
+}
+
+/* ================== 主页渲染 ================== */
+function unlockedCount(stars) {
+  let n = 1; // 第 1 关始终解锁
+  for (let i = 0; i < LEVELS.length; i++) { if ((stars[i] || 0) >= 1) n = Math.min(i + 2, LEVELS.length); }
+  return n;
+}
+function renderHome() {
+  const stars = loadStars();
+  const unlocked = unlockedCount(stars);
+  const total = Object.values(stars).reduce((a, b) => a + b, 0);
+  $('totalStars').innerHTML = `已收集 <b>★ ${total}</b> / ${LEVELS.length * 3} 颗星 · 通关任意关卡解锁下一关`;
+  const grid = $('levelGrid');
+  grid.innerHTML = '';
+  LEVELS.forEach((lv, i) => {
+    const locked = i + 1 > unlocked;
+    const got = stars[i] || 0;
+    const btn = document.createElement('button');
+    btn.className = 'lv' + (!locked && i + 1 === unlocked && got === 0 ? ' next' : '');
+    btn.disabled = locked;
+    const starHtml = locked ? '<span class="lock-badge">🔒</span>'
+      : `<span class="stars">${[1,2,3].map(k => `<span class="${k <= got ? '' : 'off'}">★</span>`).join('')}</span>`;
+    btn.innerHTML = `<span class="lv-no">LEVEL ${i + 1}</span><div class="lv-name">${lv.icon} ${lv.name}</div><div class="lv-desc">${lv.desc}</div><div class="lv-time">⏱ ${lv.time} 秒 · 10 题</div>${starHtml}`;
+    if (!locked) btn.addEventListener('click', () => startLevel(i));
+    grid.appendChild(btn);
+  });
+}
+
+/* ================== 游戏核心 ================== */
+const G = { level: 0, qIdx: 0, score: 0, combo: 0, maxCombo: 0, correct: 0, timeLeft: 0, timer: null, questions: [], current: null, locked: false };
+
+function startLevel(idx) {
+  G.level = idx; G.qIdx = 0; G.score = 0; G.combo = 0; G.maxCombo = 0; G.correct = 0;
+  G.timeLeft = LEVELS[idx].time;
+  /* 每关生成 10 道不重复题 */
+  G.questions = [];
+  const seen = new Set();
+  let guard = 0;
+  while (G.questions.length < 10 && guard++ < 200) {
+    const q = LEVELS[idx].gen();
+    if (seen.has(q.text)) continue;
+    seen.add(q.text);
+    G.questions.push(q);
+  }
+  $('gLevel').textContent = `第 ${idx + 1} 关 · ${LEVELS[idx].name}`;
+  updateChips();
+  show('Game');
+  nextQuestion();
+  clearInterval(G.timer);
+  G.timer = setInterval(tickTime, 100);
+  tickTime();
+}
+
+function updateChips() {
+  $('gScore').textContent = `${G.score} 分`;
+  const chip = $('gCombo');
+  if (G.combo >= 2) { chip.textContent = `连击 ×${G.combo}`; chip.classList.add('on'); }
+  else chip.classList.remove('on');
+}
+
+function nextQuestion() {
+  if (G.qIdx >= 10) return endLevel();
+  G.locked = false;
+  G.current = G.questions[G.qIdx];
+  $('qLabel').textContent = `第 ${G.qIdx + 1} / 10 题`;
+  const qt = $('qText');
+  qt.textContent = `${G.current.text} = ?`;
+  qt.className = 'q-text';
+  const qa = $('qAnswer');
+  qa.className = 'q-answer'; qa.innerHTML = '&nbsp;';
+  const grid = $('optGrid');
+  grid.innerHTML = '';
+  makeOptions(G.current.answer).forEach(v => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = showNum(v);
+    b.addEventListener('click', () => answer(b, v));
+    grid.appendChild(b);
+  });
+}
+
+function answer(btn, val) {
+  if (G.locked) return;
+  G.locked = true;
+  const buttons = [...$('optGrid').children];
+  buttons.forEach(b => b.disabled = true);
+  const right = val === G.current.answer;
+  const qt = $('qText'), qa = $('qAnswer');
+  if (right) {
+    G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo); G.correct++;
+    const mult = G.combo >= 5 ? 2 : G.combo >= 3 ? 1.5 : 1;
+    const gained = Math.round(10 * mult);
+    G.score += gained;
+    qt.classList.add('ok');
+    sfx.correct(G.combo);
+    floatScore(btn, `+${gained}`, mult >= 2);
+    if (mult >= 2) btn.textContent += ' 🔥';
+  } else {
+    G.combo = 0;
+    qt.classList.add('bad');
+    btn.classList.add('wrong');
+    sfx.wrong();
+    buttons.forEach(b => { if (showNum(G.current.answer) === b.textContent) b.classList.add('right'); else b.classList.add('dim'); });
+    qa.innerHTML = `正确答案：<b>${showNum(G.current.answer)}</b>`;
+    qa.classList.add('show', 'err');
+  }
+  updateChips();
+  setTimeout(() => {
+    G.qIdx++;
+    nextQuestion();
+  }, right ? 550 : 1400);
+}
+
+function floatScore(btn, text, big) {
+  const rect = btn.getBoundingClientRect();
+  const el = document.createElement('div');
+  el.className = 'float-score' + (big ? ' big' : '');
+  el.textContent = text;
+  el.style.left = (rect.left + rect.width / 2 - 20) + 'px';
+  el.style.top = (rect.top - 8) + 'px';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 950);
+}
+
+function tickTime() {
+  G.timeLeft = Math.max(0, G.timeLeft - 0.1);
+  const total = LEVELS[G.level].time;
+  const pct = G.timeLeft / total * 100;
+  const fill = $('timeFill');
+  fill.style.width = pct + '%';
+  fill.className = 'time-fill' + (pct <= 16.7 ? ' crit' : pct <= 33.4 ? ' warn' : '');
+  $('timeText').textContent = G.timeLeft.toFixed(1) + ' 秒';
+  if (G.timeLeft <= 5.05 && Math.abs(G.timeLeft * 10 - Math.round(G.timeLeft * 10)) < .001 && Math.round(G.timeLeft * 10) % 10 === 0) {
+    if (Math.round(G.timeLeft) <= 5 && Number.isInteger(G.timeLeft)) sfx.tick();
+  }
+  if (G.timeLeft <= 0) { clearInterval(G.timer); endLevel(); }
+}
+
+/* ================== 结算 ================== */
+function endLevel() {
+  clearInterval(G.timer);
+  const wrong = 10 - G.correct;
+  let stars = 0, passed = false;
+  if (G.correct === 10) { stars = 3; passed = true; }
+  else if (G.correct >= 8) { stars = 2; passed = true; }
+  else if (G.correct >= 6) { stars = 1; passed = true; }
+  if (passed) saveStar(G.level, stars);
+
+  const starsEl = $('resStars');
+  starsEl.innerHTML = [1, 2, 3].map(k => `<span class="star" data-k="${k}">⭐</span>`).join('');
+  const lit = passed ? stars : 0;
+  [...starsEl.children].forEach((el, i) => {
+    if (i < lit) setTimeout(() => { el.classList.add('lit', 'pop'); }, 350 + i * 320);
+  });
+
+  if (passed && stars === 3) { $('resTitle').textContent = '🏆 满星通关！'; sfx.pass(); }
+  else if (passed) { $('resTitle').textContent = `🎉 通关！拿到 ${stars} 颗星`; sfx.pass(); }
+  else { $('resTitle').textContent = '💪 还差一点，再来一次！'; sfx.fail(); }
+  $('resDesc').textContent = passed
+    ? `第 ${G.level + 1} 关「${LEVELS[G.level].name}」完成，继续挑战下一关吧。`
+    : `答对 6 题即可通关，当前答对 ${G.correct} 题。稳住节奏，减少粗心～`;
+  $('resScore').textContent = G.score;
+  $('resCorrect').textContent = `${G.correct}/10`;
+  $('resCombo').textContent = G.maxCombo;
+
+  const unlockedNext = passed && G.level + 1 < LEVELS.length;
+  const btns = $('resBtns');
+  btns.innerHTML = '';
+  if (unlockedNext) {
+    const nxt = document.createElement('button');
+    nxt.className = 'btn primary';
+    nxt.textContent = `下一关：${LEVELS[G.level + 1].icon} ${LEVELS[G.level + 1].name}`;
+    nxt.addEventListener('click', () => startLevel(G.level + 1));
+    btns.appendChild(nxt);
+  }
+  const retry = document.createElement('button');
+  retry.className = 'btn' + (unlockedNext ? ' ghost' : ' primary');
+  retry.textContent = '再玩一次';
+  retry.addEventListener('click', () => startLevel(G.level));
+  btns.appendChild(retry);
+  const home = document.createElement('button');
+  home.className = 'btn ghost';
+  home.textContent = '返回选关';
+  home.addEventListener('click', () => { renderHome(); show('Home'); });
+  btns.appendChild(home);
+  show('Result');
+}
+
+/* ================== 其他控件 ================== */
+$('quitBtn').addEventListener('click', () => { clearInterval(G.timer); renderHome(); show('Home'); });
+$('soundBtn').addEventListener('click', () => {
+  soundOn = !soundOn;
+  localStorage.setItem('mbl_math_game_sound', soundOn ? '1' : '0');
+  $('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+  if (soundOn) sfx.correct(3);
+});
+$('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+
+renderHome();
+</script>
+</body>
+</html>
